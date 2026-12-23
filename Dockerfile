@@ -1,4 +1,4 @@
-FROM crashvb/base:24.04-202508010159@sha256:f7b3a015c749980c2427241686134908e4f82e2c0b72688dac37cb59e4e05169 AS parent
+FROM crashvb/base:26.04-202612221448@sha256:a5c16f305472bbb959ec35942b025033771c9ff1771fe1ea85e443622ebb10b9 AS parent
 
 FROM ghcr.io/openai/codex-universal:amd64-4b213374574fd025282d7c7118704e6afdaf1864@sha256:990da0a76eaf6e6bcb01b288911b8253eb4558196e8408ef3b776e0dac2f3f58
 ARG org_opencontainers_image_created=undefined
