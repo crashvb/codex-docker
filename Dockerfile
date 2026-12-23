@@ -1,5 +1,3 @@
-FROM crashvb/base:26.04-202612221448@sha256:a5c16f305472bbb959ec35942b025033771c9ff1771fe1ea85e443622ebb10b9 AS parent
-
 FROM ghcr.io/openai/codex-universal:amd64-4b213374574fd025282d7c7118704e6afdaf1864@sha256:990da0a76eaf6e6bcb01b288911b8253eb4558196e8408ef3b776e0dac2f3f58
 ARG org_opencontainers_image_created=undefined
 ARG org_opencontainers_image_revision=undefined
@@ -23,15 +21,16 @@ ENV \
 	NVM_SYMLINK_CURRENT=true \
 	PATH=/root/.nvm/current/bin:${PATH} \
 	TERM=xterm-256color
-COPY --from=parent /sbin/apt-add-repo /sbin/docker-* /sbin/entrypoint /sbin/healthcheck /sbin/
-COPY --from=parent /usr/local/lib/entrypoint.sh /usr/local/lib/
+COPY crashvb-server27nw.sources /etc/apt/sources.list.d/
 # hadolint ignore=DL3013
-RUN apt-add-repo "crashvb-server27nw-jammy" https://ppa.launchpadcontent.net/crashvb/server27nw/ubuntu/ main E8D9DE631E0F371CE47339DE636C33BFCD7D1C4F && \
-	apt-get update && \
-	docker-apt \
+RUN apt-get update && \
+	apt-get install --no-install-recommends --yes \
 		aggregate \
 		ansible-core \
 		ca-certificates-server27nw \
+		docker-apt \
+		docker-entrypoint \
+		docker-healthcheck \
 		gh \
 		iproute2 \
 		ipset \
@@ -48,6 +47,7 @@ RUN apt-add-repo "crashvb-server27nw-jammy" https://ppa.launchpadcontent.net/cra
 		xmlstarlet \
 		vim \
 		yq && \
+	docker-apt-clean && \
 	. /root/.nvm/nvm.sh && \
 	nvm alias default 22 && \
 	nvm use 22 && \
@@ -71,11 +71,9 @@ RUN printf '%s\n' '#!/bin/sh' '. /root/.nvm/nvm.sh' > /etc/profile.d/nvm.sh && \
 	chmod 0755 /etc/profile.d/vja.sh
 
 # Configure: entrypoint
-# hadolint ignore=SC2174
-RUN mkdir --mode=0755 --parents /etc/entrypoint.d/ /etc/healthcheck.d/
 COPY entrypoint.codex /etc/entrypoint.d/codex
 
-HEALTHCHECK CMD /sbin/healthcheck
+HEALTHCHECK CMD /usr/sbin/healthcheck
 
-ENTRYPOINT ["/sbin/entrypoint"]
+ENTRYPOINT ["/usr/sbin/entrypoint"]
 CMD ["/bin/bash"]
